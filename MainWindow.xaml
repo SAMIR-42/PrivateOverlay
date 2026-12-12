@@ -1,0 +1,1164 @@
+﻿<Window x:Class="Windows.Storage.Service.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Windows Storage Core Service"
+        Width="920"
+        Height="680"
+        MinWidth="640"
+        MinHeight="520"
+        WindowStyle="None"
+        AllowsTransparency="False"         
+Background="{x:Null}"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+
+
+    <Window.Resources>
+
+        <!-- = COLORS (kept: base window bg) bg transparenth tha allow t true tha resize Canresize tha. ab NoResize -->
+
+        <SolidColorBrush x:Key="WindowBg" Color="#E90B0D12"/>
+
+        <SolidColorBrush x:Key="RailBg" Color="#D0090B10"/>
+        <SolidColorBrush x:Key="TitleBarBg" Color="#00000000"/>
+        <SolidColorBrush x:Key="CardBg" Color="#F0131720"/>
+        <SolidColorBrush x:Key="CardBgAlt" Color="#E9101A22"/>
+        <SolidColorBrush x:Key="QuestionBg" Color="#E91E1A2F"/>
+
+        <SolidColorBrush x:Key="PrimaryText" Color="#F8FAFF"/>
+        <SolidColorBrush x:Key="SecondaryText" Color="#9CA6B7"/>
+        <SolidColorBrush x:Key="MutedText" Color="#5B6577"/>
+
+        <SolidColorBrush x:Key="AccentPurple" Color="#9B7CFF"/>
+        <SolidColorBrush x:Key="AccentCyan" Color="#55D9FF"/>
+        <SolidColorBrush x:Key="AccentPink" Color="#FF6EC7"/>
+        <SolidColorBrush x:Key="AccentGreen" Color="#55E89A"/>
+
+        <SolidColorBrush x:Key="BorderSoft" Color="#22FFFFFF"/>
+        <SolidColorBrush x:Key="BorderSofter" Color="#14FFFFFF"/>
+
+        <LinearGradientBrush x:Key="BrandGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#9B7CFF" Offset="0"/>
+            <GradientStop Color="#55D9FF" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="TopAccentGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#9B7CFF" Offset="0"/>
+            <GradientStop Color="#55D9FF" Offset="0.5"/>
+            <GradientStop Color="#FF6EC7" Offset="1"/>
+        </LinearGradientBrush>
+
+        <DropShadowEffect x:Key="WindowShadow" BlurRadius="40" ShadowDepth="0" Opacity="0.55" Color="#000000"/>
+        <DropShadowEffect x:Key="GlowPurple" BlurRadius="22" ShadowDepth="0" Opacity="0.55" Color="#9B7CFF"/>
+        <DropShadowEffect x:Key="GlowCyan" BlurRadius="22" ShadowDepth="0" Opacity="0.5" Color="#55D9FF"/>
+
+        <!-- ================= EASING ================= -->
+
+        <CubicEase x:Key="StdEase" EasingMode="EaseOut"/>
+
+        <!-- ================= NAV RAIL BUTTON ================= -->
+
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Indicator"
+                                    Width="3" Height="0"
+                                    CornerRadius="2"
+                                    Background="{StaticResource BrandGradient}"
+                                    HorizontalAlignment="Left"
+                                    Margin="-13,0,0,0"/>
+                            <Border x:Name="NavBorder"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="14">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="#14FFFFFF"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="active">
+                                <Setter TargetName="NavBorder" Property="Background" Value="#1E9B7CFF"/>
+                                <Setter TargetName="Indicator" Property="Height" Value="22"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================= ICON BUTTON (titlebar) ================= -->
+
+        <Style x:Key="IconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="9"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#18FFFFFF"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#28FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================= SEND BUTTON ================= -->
+
+        <Style x:Key="SendButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentPurple}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="SendBorder" CornerRadius="12" Background="{TemplateBinding Background}" Effect="{StaticResource GlowPurple}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SendBorder" Property="Background" Value="#B293FF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="SendBorder" Property="Background" Value="#795BE0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================= PRIMARY ACTION BUTTON (Analyze etc.) ================= -->
+
+        <Style x:Key="PrimaryActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource BrandGradient}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+            <Setter Property="Padding" Value="18,11"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="12" Background="{TemplateBinding Background}" Opacity="0.95">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================= GHOST BUTTON (secondary actions) ================= -->
+
+        <Style x:Key="GhostButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#0FFFFFFF"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#1AFFFFFF"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================= SEGMENT TOGGLE BUTTON ================= -->
+
+        <Style x:Key="SegmentButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+            <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Seg" Background="{TemplateBinding Background}" CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="active">
+                                <Setter TargetName="Seg" Property="Background" Value="{StaticResource BrandGradient}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <!-- ================= MIC BUTTON ================= -->
+
+        <Style x:Key="MicButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="96"/>
+            <Setter Property="Height" Value="96"/>
+            <Setter Property="Background" Value="{StaticResource BrandGradient}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="34"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse x:Name="PulseRing"
+                                     Width="96" Height="96"
+                                     Stroke="{StaticResource AccentCyan}"
+                                     StrokeThickness="2"
+                                     Opacity="0"
+                                     RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <ScaleTransform x:Name="PulseScale" ScaleX="1" ScaleY="1"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse Width="96" Height="96" Fill="{TemplateBinding Background}" Effect="{StaticResource GlowCyan}"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.92"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================= INPUT TEXTBOX ================= -->
+
+        <!-- ================= INPUT TEXTBOX (SECURE & VISIBLE) ================= -->
+        <Style x:Key="GhostTextBoxStyle" TargetType="TextBox">
+            <!-- Solid color taaki black screen conflict na ho aur text chamke -->
+            <Setter Property="Background" Value="#1C202E"/>
+            <Setter Property="Foreground" Value="#F8FAFF"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentCyan}"/>
+            <Setter Property="BorderBrush" Value="#44FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="AcceptsReturn" Value="False"/>
+
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <!-- Focus Framework Control Overrule -->
+            <Setter Property="IsHitTestVisible" Value="True"/>
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="10">
+                            <!-- Standard Content Host for Text Typing -->
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <!-- ================= FADE-IN STORYBOARD (used from code-behind) ================= -->
+
+        <Storyboard x:Key="SectionFadeIn">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                              From="0" To="1" Duration="0:0:0.22"
+                              EasingFunction="{StaticResource StdEase}"/>
+        </Storyboard>
+
+    </Window.Resources>
+
+
+    <!-- ================= ROOT ================= -->
+
+    <Grid Margin="8">
+
+        <Border Background="{StaticResource WindowBg}"
+                BorderBrush="#42FFFFFF"
+                BorderThickness="1"
+                CornerRadius="24"
+                Effect="{StaticResource WindowShadow}">
+
+            <Grid>
+
+                <!-- top accent line -->
+                <Border Height="2" VerticalAlignment="Top" CornerRadius="24" Margin="30,0" Background="{StaticResource TopAccentGradient}"/>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="64"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- ============ TITLE BAR ============ -->
+
+                    <Border Grid.Row="0"
+                            Background="{StaticResource TitleBarBg}"
+                            BorderBrush="{StaticResource BorderSofter}"
+                            BorderThickness="0,0,0,1"
+                            CornerRadius="24,24,0,0"
+                            Padding="22,0"
+                            MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+
+                        <Grid>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                                <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource BrandGradient}">
+                                    <TextBlock Text="B" FontSize="18" FontWeight="Bold" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="ByPass" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <Ellipse Width="6" Height="6" Fill="{StaticResource AccentGreen}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="StatusText" Text="  With you" FontSize="10.5" Foreground="{StaticResource SecondaryText}"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                            </StackPanel>
+
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+
+                                <!-- 🌟 NAYA INTERACTIVE INFO BUTTON (Settings Ke Thik Pehle) -->
+                                <Button Content="ℹ" Style="{StaticResource IconButtonStyle}" Click="OpenGuide_Click" Margin="0,0,4,0"/>
+
+                                <Button Style="{StaticResource IconButtonStyle}" Click="OpenSettings_Click">
+
+                                    <Viewbox Width="18" Height="18"
+         HorizontalAlignment="Center"
+         VerticalAlignment="Center">
+                                        <Canvas Width="24" Height="24">
+
+                                            <Path Data="M11,10.27 L7,3.34
+                    M11,13.73 L7,20.66
+                    M12,22 L12,20
+                    M12,2 L12,4
+                    M14,12 L22,12
+                    M17,20.66 L16,18.93
+                    M17,3.34 L16,5.07
+                    M2,12 L4,12
+                    M20.66,17 L18.93,16
+                    M20.66,7 L18.93,8
+                    M3.34,17 L5.07,16
+                    M3.34,7 L5.07,8"
+              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+              StrokeThickness="2"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Fill="Transparent"/>
+
+                                            <Ellipse Canvas.Left="10"
+                 Canvas.Top="10"
+                 Width="4"
+                 Height="4"
+                 Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                 StrokeThickness="2"
+                 Fill="Transparent"/>
+
+                                            <Ellipse Canvas.Left="4"
+                 Canvas.Top="4"
+                 Width="16"
+                 Height="16"
+                 Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                 StrokeThickness="2"
+                 Fill="Transparent"/>
+
+                                        </Canvas>
+                                    </Viewbox>
+                                    <!-- No animation: settings icon shows a static clean cog -->
+                                </Button>
+
+
+
+                                <Button Content="−" Style="{StaticResource IconButtonStyle}" Click="HideButton_Click"/>
+                                <Button Content="×" Style="{StaticResource IconButtonStyle}" Click="CloseButton_Click"/>
+                            </StackPanel>
+
+                        </Grid>
+                    </Border>
+
+                    <!-- ============ BODY ============ -->
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="72"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- ============ NAV RAIL ============ -->
+
+                        <Border Grid.Column="0" Background="{StaticResource RailBg}" BorderBrush="{StaticResource BorderSofter}" BorderThickness="0,0,1,0">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                                <Button x:Name="NavChatButton" Style="{StaticResource NavButtonStyle}" Tag="active" Click="NavButton_Click">
+                                    <Viewbox Width="20" Height="20">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                                            <Path Data="M7.828 13.07A3 3 0 0 1 12 8.764a3 3 0 0 1 5.004 2.224 3 3 0 0 1-.832 2.083l-3.447 3.62a1 1 0 0 1-1.45-.001z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+
+                                <Button x:Name="NavVoiceButton" Style="{StaticResource NavButtonStyle}" Click="NavButton_Click">
+                                    <Viewbox Width="20" Height="20">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M12 1a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z M19 11v1a7 7 0 0 1-14 0v-1" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+
+                                <Button x:Name="NavCodeButton" Style="{StaticResource NavButtonStyle}" Click="NavButton_Click">
+
+                                    <Viewbox Width="20" Height="20">
+                                        <Canvas Width="24" Height="24">
+
+                                            <Path Data="M6.3,20.3
+                    A2.4,2.4 0 0 0 9.7,20.3
+                    L12,18
+                    L6,12
+                    L3.7,14.3
+                    A2.4,2.4 0 0 0 3.7,17.7
+                    Z"
+              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+              StrokeThickness="2"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Fill="Transparent"/>
+
+                                            <Path Data="M2,22 L5,19"
+              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+              StrokeThickness="2"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Fill="Transparent"/>
+
+                                            <Path Data="M7.5,13.5 L10,11"
+              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+              StrokeThickness="2"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Fill="Transparent"/>
+
+                                            <Path Data="M10.5,16.5 L13,14"
+              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+              StrokeThickness="2"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Fill="Transparent"/>
+
+                                            <Path Data="M18,3 L14,7 L20,7 L16,11"
+              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+              StrokeThickness="2"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Fill="Transparent"/>
+
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ============ CONTENT HOST ============ -->
+
+                        <Grid Grid.Column="1">
+
+                            <!-- ======================================================= -->
+                            <!-- SECTION 1 · CHAT                                         -->
+                            <!-- ======================================================= -->
+
+                            <Grid x:Name="ChatSection" Visibility="Visible" Opacity="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <ScrollViewer x:Name="ConversationScrollViewer"
+                                              Grid.Row="0"
+                                              Padding="24,20,24,12"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              Background="Transparent">
+                                    <StackPanel x:Name="ConversationStack"/>
+                                </ScrollViewer>
+
+                                <Border Grid.Row="1"
+                                        Margin="18,8,18,18"
+                                        Background="{StaticResource CardBg}"
+                                        BorderBrush="{StaticResource BorderSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="18"
+                                        Padding="10,8">
+
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBox x:Name="PromptBox"
+                                                 Grid.Row="0"
+                                                 MinHeight="38"
+                                                 MaxHeight="115"
+                                                 Padding="5"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 Foreground="{StaticResource PrimaryText}"
+                                                 CaretBrush="{StaticResource AccentCyan}"
+                                                 FontSize="14"
+                                                 AcceptsReturn="False"
+                                                 TextWrapping="Wrap"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 KeyDown="PromptBox_KeyDown"/>
+
+                                        <Grid Grid.Row="1" Margin="2,10,0,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                                                <TextBlock FontSize="10.5" TextWrapping="Wrap" MaxWidth="520">
+    <Run Text="⚡ Auto Mode: Press " Foreground="{StaticResource SecondaryText}"/>
+    <Run Text="Ctrl + Shift + Q" FontWeight="Bold" Foreground="{StaticResource AccentGreen}"/>
+    <Run Text=" to turn ON. Just select &amp; " Foreground="{StaticResource SecondaryText}"/>
+    <Run Text="Ctrl + C" FontWeight="Bold" Foreground="{StaticResource AccentCyan}"/>
+    <Run Text=" any question text on your screen to get answers instantly! Press " Foreground="{StaticResource SecondaryText}"/>
+    <Run Text="Ctrl + Shift + W" FontWeight="Bold" Foreground="{StaticResource AccentPink}"/>
+    <Run Text=" to turn OFF." Foreground="{StaticResource SecondaryText}"/>
+                                                </TextBlock>
+
+
+
+
+
+
+                                            </StackPanel>
+
+                                            <Button x:Name="SendButton"
+                                                    Content="➤"
+                                                    Width="42" Height="38"
+                                                    HorizontalAlignment="Right"
+                                                    Style="{StaticResource SendButtonStyle}"
+                                                    FontSize="17"
+                                                    
+                                                    Click="SendButton_Click"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- ======================================================= -->
+                            <!-- SECTION 2 · VOICE ASSISTANT                              -->
+                            <!-- ======================================================= -->
+
+                            <Grid x:Name="VoiceSection" Visibility="Collapsed" Opacity="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,12,20,12">
+                                    <TextBlock x:Name="VoiceStatusText" 
+           Text="Tap to speak"
+           FontSize="13.5" 
+           FontWeight="ExtraBold" 
+           Foreground="{StaticResource AccentGreen}"
+           VerticalAlignment="Center" 
+           TextWrapping="Wrap"
+           MaxWidth="450"
+           Margin="0,0,14,0"/>
+                                    <Button x:Name="MicButton" Style="{StaticResource MicButtonStyle}"
+                                                     Width="44" Height="44" FontSize="16" Click="MicButton_Click">
+
+                                        <Viewbox Width="20" Height="20">
+                                            <Canvas Width="24" Height="24">
+
+                                                <Path Data="M12,19 L12,22"
+              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+              StrokeThickness="2"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Fill="Transparent"/>
+
+                                                <Path Data="M19,10 L19,12
+                    A7,7 0 0 1 5,12
+                    L5,10"
+              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+              StrokeThickness="2"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Fill="Transparent"/>
+
+                                                <Rectangle Canvas.Left="9"
+                   Canvas.Top="2"
+                   Width="6"
+                   Height="13"
+                   RadiusX="3"
+                   RadiusY="3"
+                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                   StrokeThickness="2"
+                   Fill="Transparent"/>
+
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- 🌟 NAYA ROLLING VOICE CONVERSATION SPACE (LAST 5 CHATS) -->
+                                <ScrollViewer Grid.Row="1"
+              x:Name="VoiceScrollViewer"
+              Padding="24,20,24,12"
+              VerticalScrollBarVisibility="Auto"
+              HorizontalScrollBarVisibility="Disabled"
+              Background="Transparent">
+                                    <!-- Iske andar saare voice ke last 5 cards auto generate honge -->
+                                    <StackPanel x:Name="VoiceConversationStack"/>
+                                </ScrollViewer>
+
+                                <!-- 📱 MOBILE COUPLING: READ-ONLY AUTOMATED TRANSMISSION BOX -->
+                                <Border Grid.Row="1" 
+        VerticalAlignment="Bottom"
+        Margin="18,0,18,16" 
+        Background="{StaticResource CardBgAlt}" 
+        BorderBrush="{StaticResource BorderSoft}" 
+        BorderThickness="1" 
+        CornerRadius="12" 
+        Padding="10,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Strict Controlled Input Layer: Locked for system keyboard, open for network stream -->
+                                        <TextBox x:Name="MobileVoiceInputMirror"
+                 Grid.Column="0"
+                 Text="Awaiting secure transmission from mobile loop..."
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Foreground="{StaticResource MutedText}"
+                 FontSize="11.5"
+                 FontStyle="Italic"
+                 IsReadOnly="True"
+                 Focusable="False"
+                 IsHitTestVisible="False"
+                 TextWrapping="Wrap"/>
+
+                                        <TextBlock Grid.Column="1" 
+                   Text="🔒 Phone Only" 
+                   FontSize="10" 
+                   FontWeight="Bold" 
+                   Foreground="{StaticResource AccentCyan}" 
+                   VerticalAlignment="Center" 
+                   Margin="8,0,2,0"/>
+                                    </Grid>
+                                </Border>
+
+
+                                <!-- 🌟 DYNAMIC BOTTOM SHEET: INSTRUCTION PANEL SYSTEM -->
+                                <Grid Grid.Row="1" Grid.RowSpan="2" VerticalAlignment="Bottom">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- 🌟 PREMIUM FLOATING INFORMATION ICON BUTTON WITH GLOW & HOVER TRICK -->
+                                    <Button x:Name="OpenVoiceGuideBtn"
+        Grid.Row="0"
+        HorizontalAlignment="Left"
+        VerticalAlignment="Bottom"
+        Margin="780,0,0,0" 
+        Width="36" 
+        Height="36"
+        Click="OpenVoiceGuide_Click"
+        Cursor="Arrow">
+
+                                        <!-- 🎛️ CUSTOM INNER STYLING WITHOUT BREAKING DEFAULTS -->
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Background" Value="#131720"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource AccentGreen}"/>
+                                                <Setter Property="BorderThickness" Value="1.5"/>
+                                                <Setter Property="Padding" Value="0"/>
+
+                                                <!-- Button structure framework using a smooth circle template -->
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="18">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+
+                                                            <!-- ⚡ HOVER & GLOW INTERVIEW TRICKS -->
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <!-- Smooth Neon Green Glow on Hover -->
+                                                                    <Setter TargetName="ButtonBorder" Property="Background" Value="#1A55E89A"/>
+                                                                    <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#7055E89A"/>
+                                                                    <Setter TargetName="ButtonBorder" Property="Effect">
+                                                                        <Setter.Value>
+                                                                            <DropShadowEffect Color="#55E89A" BlurRadius="12" ShadowDepth="0" Opacity="0.6"/>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </Trigger>
+                                                                <Trigger Property="IsPressed" Value="True">
+                                                                    <Setter TargetName="ButtonBorder" Property="Background" Value="#3055E89A"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Button.Style>
+
+                                        <!-- ℹ️ THE NEW BEAUTIFUL MODERNISED ICON PATH (Bigger & Crisp) -->
+                                        <Viewbox Width="18" Height="18">
+                                            <Path Data="M12,2A10,10,0,1,0,22,12,10,10,0,0,0,12,2Zm1,14a1,1,0,0,1-2,0V11a1,1,0,0,1,2,0Zm0-7a1,1,0,1,1-1-1A1,1,0,0,1,13,9Z" 
+              Fill="{StaticResource AccentGreen}"/>
+                                        </Viewbox>
+                                    </Button>
+
+
+                                    <!-- 2. SLIDE UP/DOWN HONE WALA CORE PANEL (Row 1) -->
+                                    <Border x:Name="VoiceGuideOverlay" 
+            Grid.Row="1"
+            Height="200"
+            Background="{StaticResource CardBg}" 
+            BorderBrush="{StaticResource BorderSoft}" 
+            BorderThickness="0,1,0,0" 
+            CornerRadius="24,24,0,0" 
+            Padding="18,12,18,12">
+
+                                        <!-- Is transform ki madad se panel screen ke bahar (hidden) baitha rahega -->
+                                        <Border.RenderTransform>
+                                            <TranslateTransform x:Name="VoiceGuideTransform" Y="200"/>
+                                        </Border.RenderTransform>
+
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+
+                                            <!-- Panel Header with Close Button -->
+                                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                                <TextBlock Text="VOICE WORKING CONTROLS" 
+                           FontSize="10.5" 
+                           FontWeight="Bold" 
+                           Foreground="{StaticResource AccentGreen}" 
+                           VerticalAlignment="Center"/>
+
+                                                <!-- Close Icon Button -->
+                                                <Button Content="×" 
+                        Style="{StaticResource IconButtonStyle}" 
+                        HorizontalAlignment="Right" 
+                        FontSize="18"
+                        Padding="4"
+                        Click="CloseVoiceGuide_Click"/>
+                                            </Grid>
+
+                                            <!-- Instructions Scrolling Area ( RAM / UI Safe Layout ) -->
+                                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                                <StackPanel>
+                                                    <!-- Step 1 -->
+                                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="16">
+                        <Run Text="1. Start Early: " FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" FontSize="11.5"/>
+                        <Run Text="Turn on the mic " Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+                        <Run Text="2-3 seconds before " FontWeight="SemiBold" Foreground="{StaticResource AccentCyan}" FontSize="11"/>
+                        <Run Text="the speaker starts talking to catch every word live." Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+                                                    </TextBlock>
+                                                    <!-- Step 2 -->
+                                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="16">
+                        <Run Text="2. Smart AI Trigger: " FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" FontSize="11.5"/>
+                        <Run Text="When text appears on screen and the question ends, " Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+                        <Run Text="tap the mic again " FontWeight="SemiBold" Foreground="{StaticResource AccentPink}" FontSize="11"/>
+                        <Run Text="to send it instantly to AI for the answer." Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+                                                    </TextBlock>
+                                                    <!-- 📱 MOBILE TO VOICE DIRECT PIPELINE INSTANT INJECTION GUIDE -->
+                                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="16">
+    <Run Text="4. Mobile Remote Input: " FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" FontSize="11.5"/>
+    <Run Text="Open the live web network URL: " Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+    
+    <!-- 🌟 TER DYNAMIC VARIABLE SLOT: Isme actual running IP load hoga -->
+    <Run x:Name="DynamicVoiceUrlText" Text="Loading local IP..." FontWeight="Bold" Foreground="{StaticResource AccentGreen}" FontSize="11"/>
+    
+    <Run Text=", then type any query inside the special " Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+    <Run Text="Direct Voice Pipeline" FontWeight="SemiBold" Foreground="{StaticResource AccentCyan}" FontSize="11"/>
+    <Run Text=" input box on your mobile browser to inject questions directly into this section for an instant AI card response!" Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+                                                    </TextBlock>
+
+                                                    <!-- 🛡️ FIREWALL BLOCK REMEDIATION EMERGENCY TEXT ENGINE -->
+                                                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,6" LineHeight="16">
+    <Run Text="⚠️ Connection Troubleshooting: " FontWeight="SemiBold" Foreground="{StaticResource AccentPink}" FontSize="11.5"/>
+    <Run Text="If the local URL fails to load on your phone, you likely blocked the Windows Firewall popup during the first startup. Since Windows won't show this popup a second time, you must fix it manually. Go to " Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+    <Run Text="Windows Settings → Update &amp; Security (or Privacy &amp; Security) → Windows Security → Firewall &amp; network protection → Allow an app through firewall" FontWeight="SemiBold" Foreground="{StaticResource AccentCyan}" FontSize="11"/>
+    <Run Text=". Click 'Change settings', check both " Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+    <Run Text="Private &amp; Public" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" FontSize="11"/>
+    <Run Text=" checkboxes next to 'windows.storage.service.exe', click OK, and then fully restart this application to refresh the live stream connection!" Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+                                                    </TextBlock>
+
+
+                                                    <!-- Step 3 -->
+                                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="16">
+                        <Run Text="3. Safety Cancel: " FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" FontSize="11.5"/>
+                        <Run Text="If you turn off the mic " Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+                        <Run Text="BEFORE any text appears " FontWeight="SemiBold" Foreground="{StaticResource AccentPurple}" FontSize="11"/>
+                        <Run Text="on screen, the engine stops safely without hitting AI." Foreground="{StaticResource SecondaryText}" FontSize="11"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                            </Grid>
+
+
+                            <!-- ======================================================= -->
+                            <!-- SECTION 3 · CODE ASSISTANT & PHONE BRIDGE PERMANENT SPLIT (FIXED GRID) -->
+                            <!-- ======================================================= -->
+                            <Grid x:Name="CodeSection" Visibility="Collapsed" Opacity="0" Margin="20,18,20,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <!-- Left Side: Paste Anything -->
+                                    <ColumnDefinition Width="20"/>
+                                    <!-- Gap Separator -->
+                                    <ColumnDefinition Width="380"/>
+                                    <!-- Right Side: Phone Bridge (Permanent Layout) -->
+                                </Grid.ColumnDefinitions>
+
+                                <!-- LEFT SIDE: Raw Input Panel (Always Stable) -->
+                                <Grid Grid.Column="0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" 
+               Text="WORKSPACE: PASTE ANYTHING HERE TO READ OR USE DURING MEETINGS" 
+               FontSize="10.5" 
+               FontWeight="Bold" 
+               Foreground="{StaticResource AccentPurple}" 
+               TextWrapping="Wrap"
+               Margin="4,0,0,8"/>
+                                    <TextBox x:Name="CodeInputBox" 
+                 Grid.Row="1" 
+                 Style="{StaticResource GhostTextBoxStyle}" 
+                 FontFamily="Consolas" 
+                 FontSize="20" 
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto" />
+                                </Grid>
+
+                                <!-- RIGHT SIDE: Phone Bridge Panel (Fixed Height Collapse) -->
+                                <Grid Grid.Column="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <!-- Yeh space pure area ko fill rakhegi -->
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Connection Meta Details Box (Row 0) -->
+                                    <Border Grid.Row="0" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,12">
+                                        <StackPanel>
+
+                                            <TextBlock Text="PHONE BRIDGE STREAM" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" Margin="0,0,0,4"/>
+                                            <!-- Short & Clear User Instruction -->
+                                            <TextBlock Text="Connect phone &amp; laptop to SAME WIFI. Open this URL in mobile browser to send text, photos &amp; files instantly." 
+                   FontSize="11" 
+                   Foreground="{StaticResource SecondaryText}" 
+                   TextWrapping="Wrap" 
+                   LineHeight="16"
+                   Margin="0,0,0,8"/>
+                                            <!-- Step 2: Firewall Alert (Highlighted in Pink for Alert Attention) -->
+                                            <TextBlock Text="2. IMPORTANT: If Windows Firewall popup appears, click 'Allow Access' for both Private &amp; Public networks." 
+                   FontSize="11" Foreground="{StaticResource AccentPink}" TextWrapping="Wrap" LineHeight="16" Margin="0,0,0,4"/>
+                                            <TextBlock x:Name="PhoneBridgeUrlText" Text="Connecting to service..." FontSize="17" Foreground="{StaticResource PrimaryText}"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Message List Container (Row 1 - Forced Visible Area) -->
+                                    <!-- MinHeight aur Background lagane se dabba screen par permanent ban jayega -->
+                                    <Border Grid.Row="1" Background="#0AFFFFFF" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="12" Padding="8">
+                                        <ScrollViewer x:Name="PhoneBridgeScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <!-- StackPanel jahan saare incoming messages jadd hote hain -->
+                                            <StackPanel x:Name="PhoneBridgeStack" VerticalAlignment="Top"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+
+
+
+
+                        </Grid>
+
+
+                    </Grid>
+
+
+                </Grid>
+
+                <!-- ================= SETTINGS PANEL ================= -->
+
+                <Grid x:Name="SettingsOverlay" Visibility="Collapsed" Background="#99000000"
+                      MouseLeftButtonDown="SettingsOverlay_MouseLeftButtonDown">
+
+                    <Border x:Name="SettingsPanel" Width="340" HorizontalAlignment="Right"
+                            Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSoft}"
+                            BorderThickness="1,0,0,0"
+                            MouseLeftButtonDown="SettingsPanel_MouseLeftButtonDown">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="SettingsPanelTransform" X="340"/>
+                        </Border.RenderTransform>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="20,20,20,10">
+                                <TextBlock Text="Settings" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryText}"/>
+                                <Button Content="×" Style="{StaticResource IconButtonStyle}"
+                                        HorizontalAlignment="Right" Click="CloseSettings_Click"/>
+                            </Grid>
+
+                            <ScrollViewer Grid.Row="1" Padding="20,0,20,20" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+
+                                    <!-- AI CHAT SECTION -->
+                                    <TextBlock Text="AI CHAT (GROQ)" FontSize="10" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentPurple}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Create a free account on console.groq.com, go to API Keys section, create and copy your API key, then paste it exactly as copied into the app’s API Key field without adding or removing anything."
+                                               FontSize="11.5" Foreground="{StaticResource SecondaryText}"
+                                               TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                    <TextBox x:Name="GroqKeyBox" 
+                                   Style="{StaticResource GhostTextBoxStyle}"
+                                    Height="38" Margin="0,0,0,8"/>
+
+                                    <TextBlock Text="Model Name: Enter llama-3.3-70b-versatile, or open the Playground on Groq and copy any available model name from the model list exactly as shown.(After entering the API Key and Model Name, click the Connect button)"
+                                               FontSize="10.5" Foreground="{StaticResource MutedText}"
+                                               TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="GroqModelBox" 
+                                  Style="{StaticResource GhostTextBoxStyle}"
+                                  Height="38" Margin="0,0,0,10"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="GroqStatusText" Text="Not connected" FontSize="11"
+                                                   Foreground="{StaticResource SecondaryText}" VerticalAlignment="Center"/>
+                                        <Button x:Name="GroqConnectButton" Grid.Column="1" Content="Connect"
+                                                Style="{StaticResource PrimaryActionButtonStyle}" Padding="16,8"
+                                                Click="GroqConnectButton_Click"/>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource BorderSofter}" Margin="0,20,0,20"/>
+
+                                    <!-- VOICE SECTION -->
+                                    <TextBlock Text="VOICE (DEEPGRAM)" FontSize="10" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentCyan}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Create a free account on console.deepgram.com, open the API Keys section, copy your API key, and paste it exactly as copied into the app’s API Key field."
+                                               FontSize="11.5" Foreground="{StaticResource SecondaryText}"
+                                               TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                    <TextBox x:Name="DeepgramKeyBox" 
+                                         Style="{StaticResource GhostTextBoxStyle}"
+                                        Height="38" Margin="0,0,0,8"/>
+
+                                    <TextBlock Text="Model name — (optional) or enter - nova-3 (After entering the API Key and Model Name, click the Connect button)"
+                                               FontSize="10.5" Foreground="{StaticResource MutedText}"
+                                               TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="DeepgramModelBox" 
+                                             Style="{StaticResource GhostTextBoxStyle}"
+                                               Foreground="#F8FAFF" 
+                                                 Background="#14FFFFFF"
+                                                 Height="38" Margin="0,0,0,10"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="DeepgramStatusText" Text="Not connected" FontSize="11"
+                                                   Foreground="{StaticResource SecondaryText}" VerticalAlignment="Center"/>
+                                        <Button x:Name="DeepgramConnectButton" Grid.Column="1" Content="Connect"
+                                                Style="{StaticResource PrimaryActionButtonStyle}" Padding="16,8"
+                                                Click="DeepgramConnectButton_Click"/>
+                                    </Grid>
+
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+
+            </Grid>
+
+
+
+
+
+
+        </Border>
+
+
+        <!-- ================= GUIDE INSTRUCTION OVERLAY ================= -->
+        <Grid x:Name="GuideOverlay" Visibility="Collapsed" Background="#99000000" MouseLeftButtonDown="GuideOverlay_MouseLeftButtonDown">
+            <Border x:Name="GuidePanel" Width="340" HorizontalAlignment="Right" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1,0,0,0" MouseLeftButtonDown="GuidePanel_MouseLeftButtonDown">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="GuidePanelTransform" X="340"/>
+                </Border.RenderTransform>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header Group -->
+                    <Grid Grid.Row="0" Margin="20,20,20,10">
+                        <TextBlock Text="User Instruction Guide" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryText}"/>
+                        <Button Content="×" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Right" Click="CloseGuide_Click"/>
+                    </Grid>
+
+                    <!-- Scrolling Content Space (Yahan tum kitni bhi lines likho, Scrollbar chalega) -->
+                    <ScrollViewer Grid.Row="1" Padding="20,0,20,20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <!-- Separator -->
+                            <Border Height="1" Background="{StaticResource BorderSofter}" Margin="0,5,0,15"/>
+
+                            <!-- 🛠️ 1. SETUP GUIDE -->
+                            <TextBlock Text="🛠️ INITIAL INITIALIZATION" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentCyan}" Margin="0,0,0,8"/>
+                            <TextBlock TextWrapping="Wrap" Margin="4,0,0,14" LineHeight="17">
+        <Run Text="• Configuration Required: " FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" FontSize="11.5"/>
+        <Run Text="Open the Settings Panel first. Paste your personal " Foreground="{StaticResource SecondaryText}" FontSize="11.5"/>
+        <Run Text="API Keys " FontWeight="SemiBold" Foreground="{StaticResource AccentCyan}" FontSize="11.5"/>
+        <Run Text="and " Foreground="{StaticResource SecondaryText}" FontSize="11.5"/>
+        <Run Text="Model Versions " FontWeight="SemiBold" Foreground="{StaticResource AccentCyan}" FontSize="11.5"/>
+        <Run Text="exactly as provided, then click Connect. Chat and Voice engines will activate immediately after a successful link." Foreground="{StaticResource SecondaryText}" FontSize="11.5"/>
+                            </TextBlock>
+
+                            <!-- 🔒 2. DATA PRIVACY POLICY -->
+                            <TextBlock Text="🔒 LOCAL PRIVACY GUARANTEE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" Margin="0,0,0,8"/>
+                            <TextBlock TextWrapping="Wrap" Margin="4,0,0,14" LineHeight="17">
+        <Run Text="• Data Protection: " FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" FontSize="11.5"/>
+        <Run Text="This software does not collect, log, or transmit any of your personal inputs. All configurations and credentials remain strictly contained within your own local computer network. The platform connects directly to your chosen AI endpoints solely to generate responses, ensuring maximum isolation and security." Foreground="{StaticResource SecondaryText}" FontSize="11.5"/>
+                            </TextBlock>
+
+                            <!-- 📄 3. TERMS & SYSTEM COMPLIANCE -->
+                            <TextBlock Text="📄 TERMS &amp; COMPLIANCE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentPink}" Margin="0,0,0,8"/>
+                            <TextBlock Text="• Usage Framework: This interface is engineered strictly as an advanced workspace utility. Attempting to reverse-engineer the automated network architecture or local sockets is strictly prohibited." FontSize="11" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="4,0,0,6" LineHeight="16"/>
+                            <TextBlock Text="• Endpoint Stability: You hold sole responsibility for protecting your secret keys. Real-time logging speed or transcription responsiveness depends entirely on your local Wi-Fi bandwidth limits." FontSize="11" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="4,0,0,14" LineHeight="16"/>
+
+                            <!-- ⚖️ 4. PURPOSE DISCLAIMER (ANTI-CHEATING ALERT) -->
+                            <TextBlock Text="⚖️ PURPOSE DISCLAIMER" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentPurple}" Margin="0,0,0,8"/>
+                            <TextBlock TextWrapping="Wrap" Margin="4,0,0,14" LineHeight="17">
+        <Run Text="• Educational Tool Only: " FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" FontSize="11.5"/>
+        <Run Text="This application is NOT developed or designed for any interview cheating or unfair purposes. " FontWeight="Bold" Foreground="{StaticResource AccentPink}" FontSize="11.5"/>
+        <Run Text="It is strictly intended as a productivity platform built for optimized coding studies, educational workspace logging, and ultra-fast AI assistance. The architecture is fine-tuned exclusively to deliver rapid voice streaming and instantaneous analytical support for developers." Foreground="{StaticResource SecondaryText}" FontSize="11.5"/>
+                            </TextBlock>
+
+                            <Border Height="1" Background="{StaticResource BorderSofter}" Margin="0,15,0,20"/>
+                            <StackPanel HorizontalAlignment="Center" Margin="0,0,0,10">
+                                <!-- LetterSpacing="2" ko yahan se hata diya hai -->
+                                <TextBlock Text="DEVELOPED BY" FontSize="9" FontWeight="Bold" Foreground="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+
+                                <!-- Custom Compact Text-Logo Badge (LetterSpacing="0.5" ko yahan se bhi hata diya hai) -->
+                                <Border Background="{StaticResource BrandGradient}" CornerRadius="10" Padding="16,6" Effect="{StaticResource GlowPurple}">
+                                    <TextBlock Text="200S51308P" FontSize="14" FontWeight="ExtraBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+
+
+    </Grid>
+
+</Window>

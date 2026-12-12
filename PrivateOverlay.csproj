@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<UseWindowsForms>false</UseWindowsForms>
+		<AssemblyName>Windows.Storage.Service</AssemblyName>
+		<RootNamespace>Windows.Storage.Service</RootNamespace>
+		<AssemblyTitle>Windows Storage Core Service</AssemblyTitle>
+		<ApplicationIcon>download.ico</ApplicationIcon>
+		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+		<SelfContained>true</SelfContained>
+		<PublishSingleFile>true</PublishSingleFile>
+		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+		<IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="Deepgram" Version="6.9.0" />
+	  <PackageReference Include="NAudio" Version="2.3.0" />
+	</ItemGroup>
+
+</Project>
